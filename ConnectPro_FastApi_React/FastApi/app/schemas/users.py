@@ -8,7 +8,7 @@ class UserCreate(BaseModel):
     full_name: str
     email: EmailStr
     password: str
-    role: Literal["client", "developer"]
+    user_type: Literal["client", "developer"]
 
     class Config:
         schema_extra = {
@@ -16,7 +16,7 @@ class UserCreate(BaseModel):
                 "full_name": "John Doe",
                 "email": "john@example.com",
                 "password": "strongpassword123",
-                "role": "client",
+                "user_type": "client",
             }
         }
 

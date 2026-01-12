@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 
@@ -8,25 +8,39 @@ const Login: React.FC = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
+
   // Email / Password login
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    // Send login data to the FastAPI backend
+    const response = await fetch("http://localhost:8000/users/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email,
+        password,
+      }),
     });
+    console.log(response, email, password);
+  if (!response.ok) {
+    const errorData = await response.json();  // Read the error body once
+    setError(errorData.detail || "An error occurred during login.");
+    return;
+  }
 
-    if (error) {
-      setError(error.message);
-      return;
-    }
+  // If the response is OK, parse the JSON and proceed
+  const data = await response.json();  // Read the response body only once
 
-    localStorage.setItem("token", data.session?.access_token || "");
-    navigate("/profile");
+  console.log(data.access_token)
+  // Store the access token and navigate
+  localStorage.setItem("token", data.access_token);
+  navigate("/profile");
+};
 
-  };
 
   // Google login
   const handleGoogleLogin = async () => {
@@ -136,7 +150,7 @@ const Login: React.FC = () => {
         <p className="text-center text-gray-500 text-sm">
           Don’t have an account?{" "}
           <a
-            href="/register"
+            href="/signup"
             className="text-teal-500 font-medium hover:underline"
           >
             Sign up

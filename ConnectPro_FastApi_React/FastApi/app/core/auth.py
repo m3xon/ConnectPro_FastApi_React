@@ -1,18 +1,17 @@
 from fastapi import Depends, HTTPException
-from fastapi.security import HTTPBearer
-from jose import jwt
-import os
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from core.config import supabase
 
 security = HTTPBearer()
 
-def get_current_user(token=Depends(security)):
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+):
+    token = credentials.credentials
+    print(token)
     try:
-        payload = jwt.decode(
-            token.credentials,
-            os.getenv("SUPABASE_JWT_SECRET"),
-            algorithms=["HS256"],
-            audience="authenticated",
-        )
-        return payload
+        user = supabase.auth.get_user(token)
+        print(user.user.id)
+        return user.user
     except Exception:
-        raise HTTPException(status_code=401, detail="Invalid token")
+        raise HTTPException(status_code=401, detail="Invalid or expired token")

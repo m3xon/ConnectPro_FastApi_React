@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-
+import SettingsButton from "./settings";
 export default function Navbar() {
   return (
-    <nav className="border-b bg-white">
+    <nav className="border-b border-gray-200 bg-white">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
 
-        <Link to="/discover" className="text-xl font-bold text-blue-600">
+        <Link to="/login" className="text-xl font-bold text-blue-600">
           ConnectPro
         </Link>
 
@@ -20,7 +20,9 @@ export default function Navbar() {
             Profile
           </Link>
         </div>
+        <SettingsButton>
 
+        </SettingsButton>
       </div>
     </nav>
   );

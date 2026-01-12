@@ -8,50 +8,60 @@ const Register: React.FC = () => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"client" | "developer">("client");
+  const [user_type, setRole] = useState<"client" | "developer">("client");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // Email / Password register
+  // -----------------------------
+  // Email / Password Register
+  // -----------------------------
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
-    // 1️⃣ Create auth user
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    try {
+        // Send user registration request to FastAPI backend
+        const response = await fetch("http://localhost:8000/users/signup", {  // Adjust this URL to your backend
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                email,
+                password,
+                full_name: fullName,
+                user_type: user_type,
+            }),
+        });
 
-    if (error) {
-      setError(error.message);
-      return;
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Something went wrong");
+        }
+
+        alert("Account created! Please check your email to confirm.");
+        
+        // localStorage.setItem('token', data.access_token);
+        navigate("/login");
+
+    } catch (error) {
+        setError(error.message || "An error occurred.");
+    } finally {
+        setLoading(false);
     }
+};
 
-    // 2️⃣ Store extra fields in profiles table
-    const user = data.user;
-    if (user) {
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({
-          username: fullName,
-          role: role,
-        })
-        .eq("id", user.id);
-
-      if (profileError) {
-        setError(profileError.message);
-        return;
-      }
-    }
-
-    alert("Account created! Please check your email to confirm.");
-    navigate("/login");
-  };
-
-  // Google register / login
+  // -----------------------------
+  // Google Register / Login
+  // -----------------------------
   const handleGoogleRegister = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/discover",
+      },
     });
 
     if (error) {
@@ -76,7 +86,7 @@ const Register: React.FC = () => {
         <button
           type="button"
           onClick={handleGoogleRegister}
-          className="w-full border border-gray-300 rounded-lg py-2 flex items-center justify-center gap-2 hover:bg-gray-50 transition"
+          className="w-full border border-gray-300 rounded-lg py-2 flex items-center justify-center gap-2 hover:bg-gray-50 transition mb-4"
         >
           <img
             src="https://www.svgrepo.com/show/475656/google-color.svg"
@@ -86,8 +96,8 @@ const Register: React.FC = () => {
           Continue with Google
         </button>
 
-        <div className="my-6 text-center text-gray-400 text-sm">
-          OR CONTINUE WITH
+        <div className="my-4 text-center text-gray-400 text-sm">
+          OR CONTINUE WITH EMAIL
         </div>
 
         {error && (
@@ -137,32 +147,35 @@ const Register: React.FC = () => {
 
         {/* Role */}
         <div className="mb-6">
-          <label className="block text-sm font-medium mb-2">I am a</label>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                checked={role === "client"}
-                onChange={() => setRole("client")}
-              />
-              Client (Looking for developers)
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                checked={role === "developer"}
-                onChange={() => setRole("developer")}
-              />
-              Developer (Looking for projects)
-            </label>
-          </div>
+          <label className="block text-sm font-medium mb-2">
+            I am a
+          </label>
+
+          <label className="flex items-center gap-2 mb-2">
+            <input
+              type="radio"
+              checked={user_type === "client"}
+              onChange={() => setRole("client")}
+            />
+            Client (Looking for developers)
+          </label>
+
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              checked={user_type === "developer"}
+              onChange={() => setRole("developer")}
+            />
+            Developer (Looking for projects)
+          </label>
         </div>
 
         <button
           type="submit"
-          className="w-full bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-600 transition"
+          disabled={loading}
+          className="w-full bg-teal-500 text-white py-2 rounded-lg hover:bg-teal-600 transition disabled:opacity-50"
         >
-          Create account
+          {loading ? "Creating account..." : "Create account"}
         </button>
 
         <p className="text-center text-sm text-gray-600 mt-4">

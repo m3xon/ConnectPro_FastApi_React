@@ -10,6 +10,7 @@ import Register from "./pages/Register";
 import Discover from "./pages/Discover";
 import Message from "./pages/Message";
 import Profile from "./pages/Profile";
+import EditProfile from "./pages/EditProfile";
 
 export default function App() {
   return (
@@ -18,10 +19,9 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/signup" element={<Register />} />
       </Route>
 
-      {/* 🔒 Protected app pages */}
       <Route
         element={
           <ProtectedRoute>
@@ -29,9 +29,11 @@ export default function App() {
           </ProtectedRoute>
         }
       >
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile/edit" element={<EditProfile />} />
         <Route path="/discover" element={<Discover />} />
         <Route path="/message" element={<Message />} />
-        <Route path="/profile" element={<Profile />} />
+
       </Route>
     </Routes>
   );
